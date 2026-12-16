@@ -340,7 +340,8 @@ def do_refund_or_approval(d, tid, order, facts, ctx, note=""):
         res = once(ctx, k, lambda: ctx.world.call("teamchat_request_approval", {
             "channel": ctx.policy.get("approval_channel", "refund-approvals").lstrip("#"),
             "amount": to_world(d.amount), "ticket_id": tid, "order_id": order_id_of(order),
-            "summary": f"{d.action} of ${d.amount} on ticket {tid} under {clauses(d)}",
+            "subject": f"{d.action} ${d.amount} on ticket {tid}",
+            "reason": f"{d.action} of ${d.amount} on ticket {tid} under {clauses(d)} (above the approval limit)",
             "idempotency_key": k}))
         aid = str(g(res, "approval_id", "id", default=k))
         ctx.state.set(f"approval:{aid}", {"ticket_id": tid, "action": d.action, "amount": str(d.amount),
