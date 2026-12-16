@@ -99,7 +99,7 @@ def find_order(t, text, facts_read, ctx):
     candidates += facts_read["order_numbers"]
     for oid in candidates:
         try:
-            o = ctx.world.call("payments_get_order", {"order_id": str(oid)})
+            o = unwrap_order(ctx.world.call("payments_get_order", {"order_id": str(oid)}))
             if o and not g(o, "error"):
                 return o
         except Exception:
@@ -118,19 +118,33 @@ def find_order(t, text, facts_read, ctx):
         orders = [o if isinstance(o, dict) else {"order_id": o} for o in orders]
         if len(orders) == 1:
             oid = g(orders[0], "order_id", "id")
-            return ctx.world.call("payments_get_order", {"order_id": str(oid)}) if oid else orders[0]
+            return unwrap_order(ctx.world.call("payments_get_order", {"order_id": str(oid)})) if oid else orders[0]
         if len(orders) > 1:
             # pick the order whose items the customer names
             for o in orders:
-                full = ctx.world.call("payments_get_order", {"order_id": str(g(o, "order_id", "id"))})
+                full = unwrap_order(ctx.world.call("payments_get_order", {"order_id": str(g(o, "order_id", "id"))}))
                 if match_lines(full, text)[0]:
                     return full
     return None
 
 
+def unwrap_order(o):
+    """payments_get_order answers {"order": {...}} with lines keyed by line id."""
+    if isinstance(o, dict) and isinstance(o.get("order"), dict):
+        o = o["order"]
+    return o
+
+
+def order_lines(order):
+    lines = g(order, "lines", "items", default=[]) or []
+    if isinstance(lines, dict):
+        lines = [dict(v, line_id=v.get("line_id", k)) if isinstance(v, dict) else {"line_id": k} for k, v in lines.items()]
+    return lines
+
+
 def match_lines(order, text):
     """Which lines are being returned, and (R12) which kit part, if only one part."""
-    lines = g(order, "lines", "items", default=[]) or []
+    lines = order_lines(order)
     t = (text or "").lower()
     def words(s):
         return [w for w in re.findall(r"[a-z]{3,}", (s or "").lower()) if w not in {"the", "and", "with", "for"}]
@@ -147,6 +161,13 @@ def match_lines(order, text):
     if not hit and len(lines) == 1:
         hit = lines
     return hit, kit_part
+
+
+def shipping_of(order) -> Decimal:
+    sh = g(order, "shipping_fee", "shipping", "shipping_paid", "shipping_line", default=0)
+    if isinstance(sh, dict):
+        sh = g(sh, "paid", "amount", "fee", "price", default=0)
+    return dec(sh)
 
 
 def to_line(ln) -> Line:
@@ -185,7 +206,7 @@ def on_ticket(delivery, ctx):
         facts = Facts(identified=False, delivered=None, created=created)
     else:
         lines, kit_part = match_lines(order, text)
-        customer = g(order, "customer_id", "customer", "customer_email", "email")
+        customer = (order or {}).get("customer") or g(order, "customer_id", "customer_email", "email")
         returns = 0
         try:
             res = ctx.world.call("helpdesk_customer_returns", {"customer": customer, "days": 90})
@@ -200,7 +221,7 @@ def on_ticket(delivery, ctx):
                       delivered=to_date(g(order, "delivered_at", "delivered_on", "delivery_date", "delivered", "delivered_date")),
                       is_gift=bool(g(order, "gift", "is_gift", default=False)),
                       open_dispute=bool(g(order, "dispute_open", "open_dispute", "dispute", default=False)),
-                      shipping_fee=dec(g(order, "shipping_fee", "shipping", "shipping_paid", default=0)),
+                      shipping_fee=shipping_of(order),
                       returns_last_90=returns, lines=[to_line(l) for l in lines], kit_part_sku=kit_part,
                       reason=r["reason"], condition=r["condition"], missing_parts=r["missing_parts"],
                       wants=r["wants"], created=created)
@@ -243,7 +264,7 @@ def clauses(d):
 
 
 def order_id_of(order):
-    return str(g(order, "order_id", "id", default=""))
+    return str((order or {}).get("id") or g(order, "order_id", "id", default=""))
 
 
 def move_money(ctx, d, tid, order, facts, action=None):

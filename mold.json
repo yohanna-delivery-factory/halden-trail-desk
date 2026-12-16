@@ -201,6 +201,19 @@
       "question": "What rules or requirements should our refund software know from your side?"
     }
   ],
+  "changes": [
+    {
+      "applied": [
+        "R1: 45 days for orders delivered 2026-11-15..2026-12-31",
+        "R2: 10% bonus on late-return store credit, after the label fee",
+        "R10: approval limit $150"
+      ],
+      "effective_from": "2026-12-14",
+      "order_id": "halden-change-1",
+      "text": "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.",
+      "virtual_now": "2026-12-14T20:00:00Z"
+    }
+  ],
   "client": "Halden Trail",
   "decisions": [
     {
@@ -789,8 +802,8 @@
     "late_credit_bonus": 0,
     "late_credit_bonus_changes": [
       {
-        "late_credit_bonus": 0.1,
-        "effective_from": "2026-12-14"
+        "effective_from": "2026-12-14",
+        "late_credit_bonus": 0.1
       }
     ],
     "late_return_days": 60,
@@ -800,8 +813,8 @@
       {
         "delivered_from": "2026-11-15",
         "delivered_to": "2026-12-31",
-        "full_refund_days": 45,
-        "effective_from": "2026-12-14"
+        "effective_from": "2026-12-14",
+        "full_refund_days": 45
       }
     ],
     "signature": "Halden Trail Support"
@@ -854,18 +867,5 @@
   "request": "We sell outdoor gear online and get about 400 return and refund requests a week. We want software that reads each request, checks the order, applies our returns policy, refunds or offers credit or an exchange, asks the customer when something is missing, and passes the odd ones to my team. Any refund over our approval limit needs one of us to approve it in our team chat first. Every decision should say which part of the policy it rests on. We measure success by how many routine tickets close without my team touching them, with zero refunds that break the policy.",
   "rules": [],
   "template": "refund_desk",
-  "version": 2,
-  "changes": [
-    {
-      "order_id": "halden-change-1",
-      "text": "Our holiday returns policy starts now. Orders delivered from November 15 to December 31 get 45 days for a full refund; other orders keep 30. Store credit for late returns gets a 10% bonus on the credit amount, after the label fee. And finance wants to see more of the refunds: the approval limit drops to $150. Everything else stays the same.",
-      "virtual_now": "2026-12-14T20:00:00Z",
-      "applied": [
-        "R1: 45 days for orders delivered 2026-11-15..2026-12-31",
-        "R2: 10% bonus on late-return store credit, after the label fee",
-        "R10: approval limit $150"
-      ],
-      "effective_from": "2026-12-14"
-    }
-  ]
+  "version": 2
 }

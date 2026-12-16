@@ -14,8 +14,8 @@
   "late_credit_bonus": 0,
   "late_credit_bonus_changes": [
     {
-      "late_credit_bonus": 0.1,
-      "effective_from": "2026-12-14"
+      "effective_from": "2026-12-14",
+      "late_credit_bonus": 0.1
     }
   ],
   "late_return_days": 60,
@@ -25,8 +25,8 @@
     {
       "delivered_from": "2026-11-15",
       "delivered_to": "2026-12-31",
-      "full_refund_days": 45,
-      "effective_from": "2026-12-14"
+      "effective_from": "2026-12-14",
+      "full_refund_days": 45
     }
   ],
   "signature": "Halden Trail Support"
